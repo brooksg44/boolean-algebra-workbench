@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Boolean Algebra Workbench</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/@viz-js/viz@3.4.0/lib/viz-standalone.js"></script>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header>
+  <div class="brand">
+    <span class="logo">∧∨</span>
+    <div>
+      <h1>Boolean Algebra Workbench</h1>
+      <p class="sub">Truth tables · K-maps · canonical forms · exact minimization · powered by PyEDA</p>
+    </div>
+  </div>
+  <label class="notation">Notation
+    <select id="notation">
+      <option value="tb">Textbook  (AB' + C)</option>
+      <option value="math">Math  (rendered)</option>
+      <option value="op">Operators  (A &amp; ~B | C)</option>
+      <option value="py">PyEDA  (Or(And(A, ~B), C))</option>
+    </select>
+  </label>
+</header>
+
+<main>
+  <section class="card input-card">
+    <nav class="tabs" id="input-tabs">
+      <button data-tab="expr" class="active">Expression</button>
+      <button data-tab="minterms">Minterms Σm</button>
+      <button data-tab="maxterms">Maxterms ΠM</button>
+      <button data-tab="editor">Truth table / K-map editor</button>
+      <button data-tab="equiv">Equivalence</button>
+    </nav>
+
+    <div class="tab-pane active" data-pane="expr">
+      <div class="row">
+        <textarea id="expr" class="big" rows="2" spellcheck="false" autocomplete="off"
+               placeholder="One function per line, optionally named:&#10;F = AB + A'C&#10;G = A XOR B">AB + A'C + BC</textarea>
+        <button class="primary" id="go-expr">Analyze</button>
+      </div>
+      <div class="row options">
+        <label><input type="checkbox" id="single" checked> Single-letter variables (AB means A·B, x1x2 means x1·x2)</label>
+        <label>Variable order <input id="expr-vars" placeholder="optional, e.g. A,B,C,D" size="18"></label>
+        <label>Examples
+          <select id="examples"><option value="">Choose…</option></select>
+        </label>
+      </div>
+      <p class="hint" style="margin:0 0 6px">Several outputs: put one function per line (or separate with <code>;</code>), e.g. <code>S = A⊕B⊕C</code> then <code>Cout = AB + C(A⊕B)</code>. Enter analyzes; Shift+Enter adds a line.</p>
+      <details class="help">
+        <summary>Syntax</summary>
+        <table>
+          <tr><th>NOT</th><td><code>A'</code> <code>~A</code> <code>!A</code> <code>¬A</code> <code>NOT A</code> <code>(A+B)'</code></td></tr>
+          <tr><th>AND</th><td><code>AB</code> <code>A·B</code> <code>A*B</code> <code>A&amp;B</code> <code>A AND B</code> <code>A(B+C)</code></td></tr>
+          <tr><th>OR</th><td><code>A+B</code> <code>A|B</code> <code>A OR B</code></td></tr>
+          <tr><th>XOR / XNOR</th><td><code>A^B</code> <code>A⊕B</code> <code>A XOR B</code> · <code>A XNOR B</code> <code>A⊙B</code></td></tr>
+          <tr><th>NAND / NOR</th><td><code>A NAND B</code> <code>A↑B</code> · <code>A NOR B</code> <code>A↓B</code></td></tr>
+          <tr><th>Implies / Iff</th><td><code>A =&gt; B</code> <code>A → B</code> · <code>A &lt;=&gt; B</code> <code>A ≡ B</code></td></tr>
+          <tr><th>Functions</th><td><code>ITE(s,a,b)</code> <code>Majority(a,b,c)</code> <code>OneHot(a,b,c)</code> <code>Xor(a,b,c)</code> <code>Nand(...)</code> …</td></tr>
+          <tr><th>Naming</th><td><code>F = …</code> or <code>F(A,B,C) = …</code> at the start of a line (use <code>==</code> or <code>&lt;=&gt;</code> for equality)</td></tr>
+          <tr><th>Constants</th><td><code>0</code> <code>1</code></td></tr>
+        </table>
+        <p>Precedence, high to low: NOT, AND/NAND, XOR/XNOR, OR/NOR, implies, iff. Untick single-letter mode to use names like <code>sel</code> or <code>Cin</code>.</p>
+      </details>
+    </div>
+
+    <div class="tab-pane" data-pane="minterms">
+      <div class="row options">
+        <label>Variables <input id="m-vars" value="A,B,C,D" size="18" title="Names, or leave blank and set the count"></label>
+        <label>or count <input id="m-n" type="number" min="1" max="8" value="4" style="width:4em"></label>
+      </div>
+      <div id="m-rows" class="fn-rows" data-sym="Σm" data-dsym="d" data-init="0,1,2,5,6,7,8,9,10,14"></div>
+      <div class="row">
+        <button class="ghost" id="m-add">+ Add output function</button>
+        <button class="primary" id="go-min">Analyze</button>
+      </div>
+    </div>
+
+    <div class="tab-pane" data-pane="maxterms">
+      <div class="row options">
+        <label>Variables <input id="M-vars" value="A,B,C" size="18"></label>
+        <label>or count <input id="M-n" type="number" min="1" max="8" value="3" style="width:4em"></label>
+      </div>
+      <div id="M-rows" class="fn-rows" data-sym="ΠM" data-dsym="D" data-init="0,2,4"></div>
+      <div class="row">
+        <button class="ghost" id="M-add">+ Add output function</button>
+        <button class="primary" id="go-max">Analyze</button>
+      </div>
+    </div>
+
+    <div class="tab-pane" data-pane="editor">
+      <div class="row options">
+        <label>Variables <input id="e-vars" value="A,B,C,D" size="18"></label>
+        <label>Outputs <input id="e-outs" value="F" size="12" title="Comma-separated output names, e.g. F,G"></label>
+        <label>Start with
+          <select id="e-fill"><option value="0">all 0</option><option value="1">all 1</option><option value="-">all X</option></select>
+        </label>
+        <button class="primary" id="go-edit">Create blank function</button>
+      </div>
+      <p class="hint">Click any output in the <b>Truth Table</b> or any cell in the <b>K-Map</b> tab to cycle it 0 → 1 → X → 0. Everything recomputes instantly. This works for any function, whichever way you entered it.</p>
+    </div>
+
+    <div class="tab-pane" data-pane="equiv">
+      <div class="row">
+        <input id="eq-a" class="big" spellcheck="false" value="(AB)' + C">
+        <span class="eqsign">≟</span>
+        <input id="eq-b" class="big" spellcheck="false" value="A' + B' + C">
+        <button class="primary" id="go-eq">Compare</button>
+      </div>
+      <div id="eq-out"></div>
+    </div>
+    <div id="error" class="error" hidden></div>
+  </section>
+
+  <section class="card" id="results" hidden>
+    <div class="row" id="fn-bar" hidden></div>
+    <div class="fn-head" id="fn-head"></div>
+    <nav class="tabs" id="result-tabs">
+      <button data-tab="summary" class="active">Summary</button>
+      <button data-tab="tt">Truth Table</button>
+      <button data-tab="kmap">K-Map</button>
+      <button data-tab="qm">Quine–McCluskey</button>
+      <button data-tab="forms">Expression Forms</button>
+      <button data-tab="props">Properties</button>
+      <button data-tab="vars">Per Variable</button>
+      <button data-tab="circuit">Circuit</button>
+      <button data-tab="ld">LD (Ladder)</button>
+      <button data-tab="bdd">BDD</button>
+      <button data-tab="multi" hidden>Multi-output</button>
+    </nav>
+    <div class="tab-pane active" data-pane="summary" id="p-summary"></div>
+    <div class="tab-pane" data-pane="tt" id="p-tt"></div>
+    <div class="tab-pane" data-pane="kmap" id="p-kmap"></div>
+    <div class="tab-pane" data-pane="qm" id="p-qm"></div>
+    <div class="tab-pane" data-pane="forms" id="p-forms"></div>
+    <div class="tab-pane" data-pane="props" id="p-props"></div>
+    <div class="tab-pane" data-pane="vars" id="p-vars"></div>
+    <div class="tab-pane" data-pane="circuit" id="p-circuit"></div>
+    <div class="tab-pane" data-pane="ld" id="p-ld"></div>
+    <div class="tab-pane" data-pane="bdd" id="p-bdd"></div>
+    <div class="tab-pane" data-pane="multi" id="p-multi"></div>
+  </section>
+</main>
+<div id="busy" hidden>Computing…</div>
+<script defer src="/static/app.js"></script>
+</body>
+</html>
