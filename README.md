@@ -2,6 +2,8 @@
 
 A local web app for Boolean algebra built on [PyEDA](https://github.com/cjdrake/pyeda).
 
+![Summary: canonical and minimized forms](docs/screenshots/summary.png)
+
 ## Run
 
 ```sh
@@ -53,3 +55,29 @@ shared product/sum terms, joint vs separate cost, and a circuit where shared gat
 
 Truth tables, K-maps and exact minimization handle up to 8 variables; larger expressions
 get Espresso and the PyEDA transforms.
+
+## Screenshots
+
+### Karnaugh maps: multiple outputs side by side
+Joint minimization colors each shared term the same on every map (here `BD` is shared by F and G).
+
+![K-maps side by side](docs/screenshots/kmap.png)
+
+### Quine–McCluskey, step by step
+Combining columns, the prime implicant chart with essential primes, and Petrick's method.
+
+![Quine-McCluskey trace](docs/screenshots/quine-mccluskey.png)
+
+### Multi-output minimization
+Shared product terms, joint vs separate cost, and a circuit where one gate feeds several outputs.
+
+![Multi-output tab](docs/screenshots/multi-output.png)
+
+### Ladder diagram (LD)
+PLC rungs with NO/NC contacts and coils, a before/after minimization comparison, and Structured Text.
+
+![Ladder diagram](docs/screenshots/ladder.png)
+
+### Two-level gate circuit
+
+![Circuit](docs/screenshots/circuit.png)
