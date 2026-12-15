@@ -6,12 +6,26 @@ A local web app for Boolean algebra built on [PyEDA](https://github.com/cjdrake/
 
 ## Run
 
+**macOS / Linux**
+
 ```sh
 ./run.sh
 ```
 
+**Windows**
+
+Double-click `run.bat` (or run it from a Command Prompt).
+
+PyEDA only publishes a prebuilt Windows package for **64-bit Python 3.12**, so `run.bat` needs
+one of these:
+
+- [uv](https://docs.astral.sh/uv/) (recommended, it downloads Python 3.12 for you):
+  `powershell -c "irm https://astral.sh/uv/install.ps1 | iex"`
+- Python 3.12 (64-bit) from [python.org](https://www.python.org/downloads/), which provides the `py -3.12` launcher
+
 The first run creates `.venv` (Python 3.12) and installs PyEDA and Flask, then opens
-http://127.0.0.1:5050. Set `PORT=...` to use a different port.
+http://127.0.0.1:5050. Set `PORT` to use a different port (`set PORT=8080` on Windows).
+If setup fails, delete the `.venv` folder and run it again.
 
 ## Input
 
